@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-11-25",
+ "updatedAt": "2026-12-01",
  "source": "Steam – legtöbbet játszott játékok",
  "games": [
   {
@@ -70,32 +70,10 @@
    "gpuText": "AMD Radeon R9 290, NVIDIA GeForce GTX 970"
   },
   {
-   "id": "steam-3240220",
-   "name": "Grand Theft Auto V Enhanced",
-   "steamAppId": 3240220,
-   "rank": 9,
-   "cpu": 59,
-   "gpu": 78,
-   "basis": "recommended",
-   "cpuText": "Intel Core i5-9600K | AMD Ryzen 5 3600",
-   "gpuText": "NVIDIA GeForce RTX 3060 (8GB VRAM) | AMD Radeon RX 6600XT (8GB VRAM)"
-  },
-  {
-   "id": "steam-4115450",
-   "name": "Phantom Blade Zero",
-   "steamAppId": 4115450,
-   "rank": 10,
-   "cpu": 69,
-   "gpu": 108,
-   "basis": "recommended",
-   "cpuText": "Intel Core i5-10600K / AMD Ryzen 5 5600X",
-   "gpuText": "NVIDIA GeForce RTX 3060 Ti 8GB / AMD Radeon RX 6700 XT 12GB"
-  },
-  {
    "id": "steam-1938090",
    "name": "Call of Duty",
    "steamAppId": 1938090,
-   "rank": 11,
+   "rank": 9,
    "cpu": 62,
    "gpu": 98,
    "basis": "recommended",
@@ -103,21 +81,21 @@
    "gpuText": "AMD Radeon RX 6600XT, NVIDIA GeForce RTX 3060 or Intel Arc B580"
   },
   {
-   "id": "steam-236390",
-   "name": "War Thunder",
-   "steamAppId": 236390,
-   "rank": 12,
-   "cpu": 62,
-   "gpu": 43,
+   "id": "steam-3240220",
+   "name": "Grand Theft Auto V Enhanced",
+   "steamAppId": 3240220,
+   "rank": 10,
+   "cpu": 59,
+   "gpu": 78,
    "basis": "recommended",
-   "cpuText": "Intel Core i5 or Ryzen 5 3600 or better",
-   "gpuText": "DirectX 11 level video card or higher and drivers: Nvidia GeForce 1060 and higher, Radeon RX 570 and higher"
+   "cpuText": "Intel Core i5-9600K | AMD Ryzen 5 3600",
+   "gpuText": "NVIDIA GeForce RTX 3060 (8GB VRAM) | AMD Radeon RX 6600XT (8GB VRAM)"
   },
   {
    "id": "steam-1091500",
    "name": "Cyberpunk 2077",
    "steamAppId": 1091500,
-   "rank": 13,
+   "rank": 11,
    "cpu": 94,
    "gpu": 88,
    "basis": "recommended",
@@ -125,54 +103,10 @@
    "gpuText": "GeForce RTX 2060 SUPER or Radeon RX 5700 XT or Arc A770"
   },
   {
-   "id": "steam-381210",
-   "name": "Dead by Daylight",
-   "steamAppId": 381210,
-   "rank": 15,
-   "cpu": 26,
-   "gpu": 30,
-   "basis": "recommended",
-   "cpuText": "Intel Core i3-4170 or AMD FX-8300 or higher",
-   "gpuText": "DX11 Compatible GeForce 760 or AMD HD 8800 or higher with 4GB of RAM"
-  },
-  {
-   "id": "steam-2767030",
-   "name": "Marvel Rivals",
-   "steamAppId": 2767030,
-   "rank": 16,
-   "cpu": 62,
-   "gpu": 80,
-   "basis": "recommended",
-   "cpuText": "Intel Core i5-10400 or AMD Ryzen 5 5600X",
-   "gpuText": "NVIDIA GeForce RTX 2060 (Super) / AMD RX 5700-XT / Intel Arc A750"
-  },
-  {
-   "id": "steam-359550",
-   "name": "Tom Clancy's Rainbow Six Siege",
-   "steamAppId": 359550,
-   "rank": 18,
-   "cpu": 62,
-   "gpu": 70,
-   "basis": "recommended",
-   "cpuText": "AMD Ryzen5 3600 / Intel i5-10400",
-   "gpuText": "NVIDIA RTX 2060 6GB / AMD RX 6600 8GB"
-  },
-  {
-   "id": "steam-271590",
-   "name": "Grand Theft Auto V Legacy",
-   "steamAppId": 271590,
-   "rank": 19,
-   "cpu": 26,
-   "gpu": 25,
-   "basis": "recommended",
-   "cpuText": "Intel Core i5 3470 @ 3.2GHz (4 CPUs) / AMD X8 FX-8350 @ 4GHz (8 CPUs)",
-   "gpuText": "NVIDIA GTX 660 2GB / AMD HD 7870 2GB"
-  },
-  {
    "id": "steam-1174180",
    "name": "Red Dead Redemption 2",
    "steamAppId": 1174180,
-   "rank": 20,
+   "rank": 12,
    "cpu": 38,
    "gpu": 46,
    "basis": "recommended",
@@ -180,10 +114,65 @@
    "gpuText": "Nvidia GeForce GTX 1060 6GB / AMD Radeon RX 480 4GB"
   },
   {
+   "id": "steam-236390",
+   "name": "War Thunder",
+   "steamAppId": 236390,
+   "rank": 13,
+   "cpu": 62,
+   "gpu": 43,
+   "basis": "recommended",
+   "cpuText": "Intel Core i5 or Ryzen 5 3600 or better",
+   "gpuText": "DirectX 11 level video card or higher and drivers: Nvidia GeForce 1060 and higher, Radeon RX 570 and higher"
+  },
+  {
+   "id": "steam-4115450",
+   "name": "Phantom Blade Zero",
+   "steamAppId": 4115450,
+   "rank": 14,
+   "cpu": 69,
+   "gpu": 108,
+   "basis": "recommended",
+   "cpuText": "Intel Core i5-10600K / AMD Ryzen 5 5600X",
+   "gpuText": "NVIDIA GeForce RTX 3060 Ti 8GB / AMD Radeon RX 6700 XT 12GB"
+  },
+  {
+   "id": "steam-359550",
+   "name": "Tom Clancy's Rainbow Six Siege",
+   "steamAppId": 359550,
+   "rank": 15,
+   "cpu": 62,
+   "gpu": 70,
+   "basis": "recommended",
+   "cpuText": "AMD Ryzen5 3600 / Intel i5-10400",
+   "gpuText": "NVIDIA RTX 2060 6GB / AMD RX 6600 8GB"
+  },
+  {
+   "id": "steam-2767030",
+   "name": "Marvel Rivals",
+   "steamAppId": 2767030,
+   "rank": 17,
+   "cpu": 62,
+   "gpu": 80,
+   "basis": "recommended",
+   "cpuText": "Intel Core i5-10400 or AMD Ryzen 5 5600X",
+   "gpuText": "NVIDIA GeForce RTX 2060 (Super) / AMD RX 5700-XT / Intel Arc A750"
+  },
+  {
+   "id": "steam-381210",
+   "name": "Dead by Daylight",
+   "steamAppId": 381210,
+   "rank": 18,
+   "cpu": 26,
+   "gpu": 30,
+   "basis": "recommended",
+   "cpuText": "Intel Core i3-4170 or AMD FX-8300 or higher",
+   "gpuText": "DX11 Compatible GeForce 760 or AMD HD 8800 or higher with 4GB of RAM"
+  },
+  {
    "id": "steam-2357570",
    "name": "Overwatch",
    "steamAppId": 2357570,
-   "rank": 23,
+   "rank": 21,
    "cpu": 55,
    "gpu": 38,
    "basis": "recommended",
@@ -191,10 +180,21 @@
    "gpuText": "NVIDIA GeForce GTX 1060/ GeForce GTX 1650 or AMD R9 380/AMD RX 6400 or Intel Arc A770"
   },
   {
+   "id": "steam-271590",
+   "name": "Grand Theft Auto V Legacy",
+   "steamAppId": 271590,
+   "rank": 23,
+   "cpu": 26,
+   "gpu": 25,
+   "basis": "recommended",
+   "cpuText": "Intel Core i5 3470 @ 3.2GHz (4 CPUs) / AMD X8 FX-8350 @ 4GHz (8 CPUs)",
+   "gpuText": "NVIDIA GTX 660 2GB / AMD HD 7870 2GB"
+  },
+  {
    "id": "steam-227300",
    "name": "Euro Truck Simulator 2",
    "steamAppId": 227300,
-   "rank": 24,
+   "rank": 26,
    "cpu": 60,
    "gpu": 52,
    "basis": "recommended",
@@ -205,7 +205,7 @@
    "id": "steam-3393110",
    "name": "AION 2",
    "steamAppId": 3393110,
-   "rank": 26,
+   "rank": 28,
    "cpu": 67,
    "gpu": 85,
    "basis": "recommended",
@@ -224,32 +224,10 @@
    "gpuText": "AMD Radeon RX 6600XT, NVIDIA GeForce RTX 3060, Intel Arc B580"
   },
   {
-   "id": "steam-1867240",
-   "name": "WARDOGS",
-   "steamAppId": 1867240,
-   "rank": 30,
-   "cpu": 83,
-   "gpu": 120,
-   "basis": "recommended",
-   "cpuText": "Intel Core i7 12700k, AMD Ryzen 7 5700x",
-   "gpuText": "Nvidia RTX 3070, AMD Radeon RX 6700 XT"
-  },
-  {
-   "id": "steam-2507950",
-   "name": "Delta Force",
-   "steamAppId": 2507950,
-   "rank": 31,
-   "cpu": 36,
-   "gpu": 50,
-   "basis": "recommended",
-   "cpuText": "Intel Core i5-6500 / AMD Ryzen 5 1500x",
-   "gpuText": "Nvidia Geforce GTX 1060 5G / AMD RX5500 XT / Intel Arc A580"
-  },
-  {
    "id": "steam-438100",
    "name": "VRChat",
    "steamAppId": 438100,
-   "rank": 33,
+   "rank": 30,
    "cpu": 42,
    "gpu": 69,
    "basis": "minimum",
@@ -257,10 +235,32 @@
    "gpuText": "NVIDIA GeForce GTX 970 / AMD Radeon R9 290 equivalent or greater"
   },
   {
+   "id": "steam-4080220",
+   "name": "EA SPORTS FC 27",
+   "steamAppId": 4080220,
+   "rank": 31,
+   "cpu": 47,
+   "gpu": 54,
+   "basis": "recommended",
+   "cpuText": "AMD Ryzen 7 2700X or Intel Core i7 6700",
+   "gpuText": "AMD RX 5600 XT or Nvidia GTX 1660"
+  },
+  {
+   "id": "steam-2507950",
+   "name": "Delta Force",
+   "steamAppId": 2507950,
+   "rank": 32,
+   "cpu": 36,
+   "gpu": 50,
+   "basis": "recommended",
+   "cpuText": "Intel Core i5-6500 / AMD Ryzen 5 1500x",
+   "gpuText": "Nvidia Geforce GTX 1060 5G / AMD RX5500 XT / Intel Arc A580"
+  },
+  {
    "id": "steam-2807960",
    "name": "Battlefield 6",
    "steamAppId": 2807960,
-   "rank": 34,
+   "rank": 33,
    "cpu": 67,
    "gpu": 112,
    "basis": "recommended",
@@ -279,6 +279,17 @@
    "gpuText": "NVIDIA GeForce RTX 2060 or AMD Radeon RX 6600XT"
   },
   {
+   "id": "steam-1867240",
+   "name": "WARDOGS",
+   "steamAppId": 1867240,
+   "rank": 36,
+   "cpu": 83,
+   "gpu": 120,
+   "basis": "recommended",
+   "cpuText": "Intel Core i7 12700k, AMD Ryzen 7 5700x",
+   "gpuText": "Nvidia RTX 3070, AMD Radeon RX 6700 XT"
+  },
+  {
    "id": "steam-3241660",
    "name": "R.E.P.O.",
    "steamAppId": 3241660,
@@ -290,15 +301,15 @@
    "gpuText": "GTX 1070"
   },
   {
-   "id": "steam-4080220",
-   "name": "EA SPORTS FC 27",
-   "steamAppId": 4080220,
-   "rank": 39,
-   "cpu": 47,
-   "gpu": 54,
+   "id": "steam-1086940",
+   "name": "Baldur's Gate 3",
+   "steamAppId": 1086940,
+   "rank": 38,
+   "cpu": 65,
+   "gpu": 82,
    "basis": "recommended",
-   "cpuText": "AMD Ryzen 7 2700X or Intel Core i7 6700",
-   "gpuText": "AMD RX 5600 XT or Nvidia GTX 1660"
+   "cpuText": "Intel i7 8700K / AMD r5 3600",
+   "gpuText": "Nvidia 2060 Super / RX 5700 XT / Intel Arc A580 (8GB+ of VRAM)"
   },
   {
    "id": "steam-1203220",
@@ -311,10 +322,21 @@
    "gpuText": "NVIDIA GeForce GTX 1060 6G, Intel Arc A750, AMD RX480 or equivalent"
   },
   {
+   "id": "steam-4348910",
+   "name": "Probably Stolen - Cyberpunk Shopkeeper Sim",
+   "steamAppId": 4348910,
+   "rank": 41,
+   "cpu": 56,
+   "gpu": 29,
+   "basis": "minimum",
+   "cpuText": "Intel Core i3 or equivalent",
+   "gpuText": "GTX 650ti equivalent or higher"
+  },
+  {
    "id": "steam-1808500",
    "name": "ARC Raiders",
    "steamAppId": 1808500,
-   "rank": 41,
+   "rank": 42,
    "cpu": 59,
    "gpu": 88,
    "basis": "recommended",
@@ -325,7 +347,7 @@
    "id": "steam-284160",
    "name": "BeamNG.drive",
    "steamAppId": 284160,
-   "rank": 43,
+   "rank": 44,
    "cpu": 67,
    "gpu": 78,
    "basis": "recommended",
@@ -333,65 +355,10 @@
    "gpuText": "Minimum 8GB VRAM (AMD RX 6700 / Nvidia GeForce RTX 3060)"
   },
   {
-   "id": "steam-1086940",
-   "name": "Baldur's Gate 3",
-   "steamAppId": 1086940,
-   "rank": 44,
-   "cpu": 65,
-   "gpu": 82,
-   "basis": "recommended",
-   "cpuText": "Intel i7 8700K / AMD r5 3600",
-   "gpuText": "Nvidia 2060 Super / RX 5700 XT / Intel Arc A580 (8GB+ of VRAM)"
-  },
-  {
-   "id": "steam-1449850",
-   "name": "Yu-Gi-Oh! Master Duel",
-   "steamAppId": 1449850,
-   "rank": 45,
-   "cpu": 69,
-   "gpu": 78,
-   "basis": "recommended",
-   "cpuText": "Intel Core i5-11400F",
-   "gpuText": "NVIDIA GeForce RTX 3060"
-  },
-  {
-   "id": "steam-108600",
-   "name": "Project Zomboid",
-   "steamAppId": 108600,
-   "rank": 46,
-   "cpu": 48,
-   "gpu": 64,
-   "basis": "minimum",
-   "cpuText": "Intel 2.77GHz Quad-core",
-   "gpuText": "Dedicated graphics card with 4 GB of VRAM minimum, OpenGL 2.1 and GLSL 1.2 support (generally 2012 or newer)"
-  },
-  {
-   "id": "steam-892970",
-   "name": "Valheim",
-   "steamAppId": 892970,
-   "rank": 48,
-   "cpu": 45,
-   "gpu": 48,
-   "basis": "recommended",
-   "cpuText": "i5 3GHz or Ryzen 5 3GHz",
-   "gpuText": "GeForce GTX 1060 or Radeon RX 580"
-  },
-  {
-   "id": "steam-489830",
-   "name": "The Elder Scrolls V: Skyrim Special Edition",
-   "steamAppId": 489830,
-   "rank": 49,
-   "cpu": 26,
-   "gpu": 43,
-   "basis": "recommended",
-   "cpuText": "Intel i5-2400/AMD FX-8320",
-   "gpuText": "NVIDIA GTX 780 3GB /AMD R9 290 4GB"
-  },
-  {
    "id": "steam-252950",
    "name": "Rocket League",
    "steamAppId": 252950,
-   "rank": 50,
+   "rank": 45,
    "cpu": 30,
    "gpu": 40,
    "basis": "recommended",
@@ -399,20 +366,64 @@
    "gpuText": "NVIDIA GeForce GTX 1060, AMD Radeon RX 470, or better"
   },
   {
+   "id": "steam-489830",
+   "name": "The Elder Scrolls V: Skyrim Special Edition",
+   "steamAppId": 489830,
+   "rank": 46,
+   "cpu": 26,
+   "gpu": 43,
+   "basis": "recommended",
+   "cpuText": "Intel i5-2400/AMD FX-8320",
+   "gpuText": "NVIDIA GTX 780 3GB /AMD R9 290 4GB"
+  },
+  {
+   "id": "steam-108600",
+   "name": "Project Zomboid",
+   "steamAppId": 108600,
+   "rank": 47,
+   "cpu": 48,
+   "gpu": 64,
+   "basis": "minimum",
+   "cpuText": "Intel 2.77GHz Quad-core",
+   "gpuText": "Dedicated graphics card with 4 GB of VRAM minimum, OpenGL 2.1 and GLSL 1.2 support (generally 2012 or newer)"
+  },
+  {
    "id": "steam-4000",
    "name": "Garry's Mod",
    "steamAppId": 4000,
-   "rank": 52,
+   "rank": 48,
    "gpu": 40,
    "basis": "recommended",
    "cpuText": "2.5 GHz Processor or better",
    "gpuText": "4GB dedicated VRAM or better"
   },
   {
+   "id": "steam-1449850",
+   "name": "Yu-Gi-Oh! Master Duel",
+   "steamAppId": 1449850,
+   "rank": 49,
+   "cpu": 69,
+   "gpu": 78,
+   "basis": "recommended",
+   "cpuText": "Intel Core i5-11400F",
+   "gpuText": "NVIDIA GeForce RTX 3060"
+  },
+  {
+   "id": "steam-892970",
+   "name": "Valheim",
+   "steamAppId": 892970,
+   "rank": 50,
+   "cpu": 45,
+   "gpu": 48,
+   "basis": "recommended",
+   "cpuText": "i5 3GHz or Ryzen 5 3GHz",
+   "gpuText": "GeForce GTX 1060 or Radeon RX 580"
+  },
+  {
    "id": "steam-1665460",
    "name": "eFootball",
    "steamAppId": 1665460,
-   "rank": 53,
+   "rank": 52,
    "cpu": 41,
    "gpu": 50,
    "basis": "recommended",
@@ -423,7 +434,7 @@
    "id": "steam-292030",
    "name": "The Witcher 3: Wild Hunt — Remastered",
    "steamAppId": 292030,
-   "rank": 54,
+   "rank": 53,
    "cpu": 65,
    "gpu": 98,
    "basis": "recommended",
@@ -431,26 +442,15 @@
    "gpuText": "RTX 2060 Super / AMD Radeon RX 6600 XT / Intel Arc B580"
   },
   {
-   "id": "steam-4126040",
-   "name": "Aniimo",
-   "steamAppId": 4126040,
+   "id": "steam-4530370",
+   "name": "Football Manager 27",
+   "steamAppId": 4530370,
    "rank": 55,
-   "cpu": 71,
-   "gpu": 78,
+   "cpu": 60,
+   "gpu": 72,
    "basis": "recommended",
-   "cpuText": "Intel Core i7-10700 / AMD Ryzen 5 5600 or better",
-   "gpuText": "NVIDIA GeForce RTX 3060 / AMD Radeon RX 6700 or better"
-  },
-  {
-   "id": "steam-3405690",
-   "name": "EA SPORTS FC 26",
-   "steamAppId": 3405690,
-   "rank": 56,
-   "cpu": 47,
-   "gpu": 54,
-   "basis": "recommended",
-   "cpuText": "AMD Ryzen 7 2700X or Intel Core i7 6700",
-   "gpuText": "AMD RX 5600 XT or Nvidia GTX 1660"
+   "cpuText": "Desktop: Intel Core i5-9600 or AMD Ryzen 5 2600 Laptop: Intel Core i5-1035G7 or AMD Ryzen 7 3750H",
+   "gpuText": "Desktop: NVIDIA GeForce RTX 2060 or AMD Radeon RX 5600 XT Laptop: NVIDIA GeForce RTX 2060 Mobile or AMD Radeon RX 6600M "
   }
  ]
 }
