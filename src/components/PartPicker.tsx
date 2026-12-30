@@ -1,6 +1,6 @@
 import { useDeferredValue, useEffect, useMemo, useState } from 'react'
 import type { Catalog, CategoryInfo } from '../lib/catalog'
-import { candidateErrors } from '../lib/builder'
+import { pickerErrors } from '../lib/builder'
 import { effectivePrice } from '../lib/estimates'
 import { PriceInfo } from './PriceInfo'
 import { fullName, specLine } from '../lib/specs'
@@ -39,7 +39,7 @@ export function PartPicker({ catalog, category, selection, onPick, onClose }: Pr
 
   // a kompatibilitás csak a választástól függ, a keresőszótól nem
   const withErrors = useMemo(
-    () => parts.map((part) => ({ part, errors: candidateErrors(catalog, selection, part) })),
+    () => parts.map((part) => ({ part, errors: pickerErrors(catalog, selection, part) })),
     [catalog, parts, selection],
   )
 
@@ -140,18 +140,22 @@ export function PartPicker({ catalog, category, selection, onPick, onClose }: Pr
 
         <ul className="flex-1 divide-y divide-slate-100 overflow-y-auto">
           {rows.slice(0, limit).map(({ part, errors }) => (
-            <li key={part.id} className="flex items-center gap-4 px-5 py-3">
+            <li key={part.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3 sm:flex-nowrap">
               <div className="min-w-0 flex-1">
                 <div className="font-medium">{fullName(part)}</div>
                 <div className="text-sm text-slate-500">
                   {specLine(part)}
                   {part.releaseYear ? ` · ${part.releaseYear}` : ''}
                 </div>
+                {part.category === 'cpu' && part.integratedGraphics === false && !selection.gpu?.length && (
+                  <div className="text-xs text-amber-700">Videókártya is kell hozzá (nincs integrált grafikája).</div>
+                )}
                 {errors.length > 0 && (
                   <div className="mt-1 text-sm text-red-700">⛔ {errors.map((e) => e.message).join(' ')}</div>
                 )}
               </div>
-              <div className="shrink-0">
+              {/* phones: the price goes on its own line below the name */}
+              <div className="order-last basis-full sm:order-none sm:shrink-0 sm:basis-auto">
                 <PriceInfo part={part} compact />
               </div>
               <button

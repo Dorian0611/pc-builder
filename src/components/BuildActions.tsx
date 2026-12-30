@@ -59,7 +59,7 @@ export function BuildActions({ catalog, selection, hasAny, onLoad, onNew }: Prop
   }
 
   return (
-    <div ref={rootRef} className="relative flex flex-wrap gap-2">
+    <div ref={rootRef} className="relative flex w-full flex-wrap gap-2 sm:w-auto">
       {hasAny && (
         <>
           <button onClick={share} className={btn}>Megosztás</button>
@@ -74,7 +74,7 @@ export function BuildActions({ catalog, selection, hasAny, onLoad, onNew }: Prop
       {hasAny && <button onClick={onNew} className={btn}>Új összeállítás</button>}
 
       {open && (
-        <div className="absolute right-0 top-full z-20 mt-2 w-80 rounded-lg border border-slate-200 bg-white p-4 text-sm shadow-lg">
+        <div className="absolute left-0 top-full z-20 mt-2 w-80 max-w-full sm:left-auto sm:right-0 sm:max-w-none rounded-lg border border-slate-200 bg-white p-4 text-sm shadow-lg">
           {open === 'share' && (
             <>
               <div className="mb-2 font-medium">{copied ? 'Link kimásolva ✓' : 'Másold ki a linket:'}</div>

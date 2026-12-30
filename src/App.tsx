@@ -228,13 +228,14 @@ function Builder({ catalog, meta }: { catalog: Catalog; meta: CatalogMeta }) {
                   if (!p) return null
                   const lvl = partLevel.get(id)
                   return (
-                    <div key={`${id}-${i}`} className="mt-3 flex items-center gap-3 rounded-lg bg-slate-50 px-3 py-2">
+                    <div key={`${id}-${i}`} className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-slate-50 px-3 py-2 sm:flex-nowrap">
                       <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${lvl ? DOT[lvl] : 'bg-slate-300'}`} />
                       <div className="min-w-0 flex-1">
-                        <div className="truncate font-medium" title={fullName(p)}>{fullName(p)}</div>
-                        <div className="truncate text-sm text-slate-500">{specLine(p)}</div>
+                        <div className="font-medium sm:truncate" title={fullName(p)}>{fullName(p)}</div>
+                        <div className="text-sm text-slate-500 sm:truncate">{specLine(p)}</div>
                       </div>
-                      <div className="shrink-0">
+                      {/* phones: the price goes on its own line below the name */}
+                      <div className="order-last basis-full sm:order-none sm:shrink-0 sm:basis-auto">
                         <PriceInfo part={p} />
                       </div>
                       {!cat.multi && (

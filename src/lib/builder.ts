@@ -11,6 +11,15 @@ export function candidateErrors(catalog: Catalog, sel: BuildSelection, part: Par
   return checkBuild(next).filter((c) => c.level === 'error' && c.partIds.includes(part.id))
 }
 
+/**
+ * Errors that rule a candidate out in the part picker. A processor without integrated
+ * graphics is not incompatible with anything: it only needs a graphics card, which may
+ * simply not be picked yet (the summary still reports it for the build).
+ */
+export function pickerErrors(catalog: Catalog, sel: BuildSelection, part: Part): CheckResult[] {
+  return candidateErrors(catalog, sel, part).filter((c) => c.rule !== 'igpu')
+}
+
 export function buildParts(b: ResolvedBuild): Part[] {
   return [b.cpu, b.motherboard, ...b.memory, b.gpu, ...b.storage, b.psu, b.case, b.cooler].filter(
     (p): p is Part => !!p,

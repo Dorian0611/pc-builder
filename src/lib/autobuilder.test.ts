@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { fixtureCatalog } from '../test/fixtureCatalog'
+import { createCatalog } from './catalog'
 import { autoBuild, MIN_BUDGET, type AutoBuildResult, type Profile } from './autobuilder'
 import { checkBuild } from './compat'
 import type { Cpu, Gpu, Part } from './types'
@@ -55,6 +56,32 @@ describe('autoBuild', () => {
     expect(cpuOf(ok(autoBuild(fixtureCatalog, { budgetHuf: 800_000, profile: 'gaming-1080p', platform: 'am4' })).parts).socket).toBe('AM4')
     expect(cpuOf(ok(autoBuild(fixtureCatalog, { budgetHuf: 800_000, profile: 'gaming-1080p', platform: 'intel' })).parts).socket).toMatch(/^LGA/)
     expect(cpuOf(ok(autoBuild(fixtureCatalog, { budgetHuf: 800_000, profile: 'gaming-1080p', platform: 'am5' })).parts).socket).toBe('AM5')
+  })
+
+  it('without a platform preference it is as good as the best single platform', () => {
+    // a mid-range AM4 CPU that costs a bit more than a faster AM5 one: the AM5 chip is only
+    // cheaper until its board and DDR5 kit are counted
+    const { data } = fixtureCatalog
+    const at = <T extends Part>(p: T, medianHuf: number, over: Partial<T> = {}): T => ({ ...p, ...over, price: { ...p.price!, medianHuf } })
+    const am5 = data.cpu.find((c) => c.socket === 'AM5')!
+    const am4 = data.cpu.find((c) => c.socket === 'AM4')!
+    const catalog = createCatalog({
+      ...data,
+      cpu: [
+        at(am4, 30_000, { id: 'am4-slow', perfScore: 60 }),
+        at(am5, 55_000, { id: 'am5-fast', perfScore: 102 }),
+        at(am4, 60_000, { id: 'am4-mid', perfScore: 95 }),
+      ],
+      motherboard: data.motherboard.map((m) => at(m, m.memoryType === 'DDR5' ? 90_000 : 30_000)),
+      memory: data.memory.map((m) => at(m, m.memoryType === 'DDR5' ? 150_000 : 40_000)),
+    })
+    for (let budgetHuf = 300_000; budgetHuf <= 1_200_000; budgetHuf += 25_000) {
+      const score = (platform?: 'am4' | 'am5') => {
+        const r = autoBuild(catalog, { budgetHuf, profile: 'gaming-1080p', platform })
+        return r.ok && gpuOf(r.parts) ? r.score : 0
+      }
+      expect(score(), `${budgetHuf} Ft`).toBeGreaterThanOrEqual(0.98 * Math.max(score('am4'), score('am5')))
+    }
   })
 
   it('kept parts stay and their price counts against the budget', () => {

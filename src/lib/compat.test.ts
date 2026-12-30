@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { fixtureCatalog } from '../test/fixtureCatalog'
-import { candidateErrors } from './builder'
+import { candidateErrors, pickerErrors } from './builder'
 import { checkBuild, estimatePower } from './compat'
 
 const { resolveBuild, getPart } = fixtureCatalog
@@ -103,6 +103,18 @@ describe('candidateErrors', () => {
     const sel = { motherboard: ['mb-msi-b650-gaming-plus'] }
     expect(candidateErrors(fixtureCatalog, sel, getPart('cpu-i5-14600k')!)).not.toEqual([])
     expect(candidateErrors(fixtureCatalog, sel, getPart('cpu-r5-7600')!)).toEqual([])
+  })
+})
+
+describe('pickerErrors', () => {
+  const noIgp = fixtureCatalog.data.cpu.find((c) => c.integratedGraphics === false)!
+  it('a processor without integrated graphics can be picked before the graphics card', () => {
+    expect(candidateErrors(fixtureCatalog, {}, noIgp).map((e) => e.rule)).toEqual(['igpu'])
+    expect(pickerErrors(fixtureCatalog, {}, noIgp)).toEqual([])
+  })
+  it('real incompatibilities still rule it out', () => {
+    const otherBoard = fixtureCatalog.data.motherboard.find((m) => m.socket !== noIgp.socket)!
+    expect(pickerErrors(fixtureCatalog, { motherboard: [otherBoard.id] }, noIgp).map((e) => e.rule)).toContain('cpu-socket')
   })
 })
 

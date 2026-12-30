@@ -187,6 +187,9 @@ function buildWith(catalog: Catalog, opts: AutoBuildOptions, spec: ProfileSpec):
         (spec.gpu !== 'none' || !!c.integratedGraphics || !!kept.gpu),
       ),
       spec.cpuMetric,
+      // per socket: a cheaper, faster CPU on a platform with a dearer board and memory
+      // must not hide this one, since only the whole build's price counts
+      (c) => c.socket,
     )
   const gpuList: (Priced<Gpu> | null)[] = kept.gpu
     ? fixed(kept.gpu)!
@@ -313,15 +316,16 @@ function buildWith(catalog: Catalog, opts: AutoBuildOptions, spec: ProfileSpec):
   return { ok: false, reason: 'A jelöltek egyike sem ment át a kompatibilitás-ellenőrzésen.' }
 }
 
-/** Price/performance frontier by a metric (cheapest first): only parts that beat every cheaper one. */
-function frontier<T extends Part>(list: Priced<T>[], metric: (p: T) => number): Priced<T>[] {
+/** Price/performance frontier by a metric (cheapest first): only parts that beat every cheaper one in their group. */
+function frontier<T extends Part>(list: Priced<T>[], metric: (p: T) => number, group: (p: T) => string = () => ''): Priced<T>[] {
   const out: Priced<T>[] = []
-  let top = -Infinity
+  const top = new Map<string, number>()
   for (const x of list) {
     const m = metric(x.part)
-    if (m > top) {
+    const g = group(x.part)
+    if (m > (top.get(g) ?? -Infinity)) {
       out.push(x)
-      top = m
+      top.set(g, m)
     }
   }
   return out

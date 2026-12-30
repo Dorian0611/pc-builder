@@ -92,15 +92,16 @@ function Row({
   const plan = useMemo(() => (planOpen && planFor ? planFor(s) : null), [planOpen, planFor, s])
   return (
     <li className="rounded-lg bg-slate-50 px-3 py-2">
-      <div className="flex items-center gap-3">
-        <div className="min-w-0 flex-1">
+      {/* phones: gain, price and button go on their own line below the names */}
+      <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1 sm:flex-nowrap">
+        <div className="min-w-0 basis-full sm:flex-1 sm:basis-0">
           {parts.map((p, i) => (
             <div key={p.id}>
-              <div className="truncate font-medium" title={fullName(p)}>
+              <div className="font-medium sm:truncate" title={fullName(p)}>
                 {i > 0 && <span className="text-slate-400">+ </span>}
                 {fullName(p)}
               </div>
-              <div className="truncate text-xs text-slate-500">{specLine(p)}</div>
+              <div className="text-xs text-slate-500 sm:truncate">{specLine(p)}</div>
             </div>
           ))}
           {s.keeps?.length ? (
