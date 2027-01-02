@@ -12,7 +12,7 @@ import { buildParts } from './lib/builder'
 import { BuildActions } from './components/BuildActions'
 import { UpgradeAdvisor } from './components/UpgradeAdvisor'
 import { AutoBuilderModal } from './components/AutoBuilderModal'
-import { withReplaced } from './lib/upgrade'
+import { applySuggestion, withReplaced } from './lib/upgrade'
 import { buildCodeFromHash, decodeBuild, encodeBuild } from './lib/share'
 
 const STORAGE_KEY = 'pc-builder:current'
@@ -274,6 +274,7 @@ function Builder({ catalog, meta }: { catalog: Catalog; meta: CatalogMeta }) {
             'Visszavonás',
           )
         }
+        onAdd={(s) => replaceSelection(applySuggestion(selection, s), `Hozzáadva: ${fullName(s.part)}.`, 'Visszavonás')}
       />
 
       <Footer meta={meta} />

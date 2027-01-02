@@ -12,6 +12,8 @@ interface Props {
   selection: BuildSelection
   /** one part, or a CPU + GPU pair swapped together */
   onApply: (parts: Part[]) => void
+  /** a suggestion that goes in beside the current parts */
+  onAdd: (s: Suggestion) => void
 }
 
 const LIMITER_TEXT: Record<Limiter, string> = {
@@ -127,7 +129,7 @@ function Row({
         {formatHuf(s.priceHuf)}
       </div>
       <button onClick={() => onApply(parts)} className="shrink-0 rounded-md border border-blue-600 px-2.5 py-1 text-sm font-medium text-blue-700 hover:bg-blue-50">
-        Csere
+        {s.adds ? 'Hozzáadás' : 'Csere'}
       </button>
       </div>
       {planFor && (
@@ -143,7 +145,7 @@ function Row({
 const select = 'rounded border border-slate-300 bg-white px-2 py-1'
 
 /** „Mit érdemes fejleszteni?” – a mostani összeállításból, általánosan vagy egy adott játékra. */
-export function UpgradeAdvisor({ catalog, selection, onApply }: Props) {
+export function UpgradeAdvisor({ catalog, selection, onApply, onAdd }: Props) {
   const [open, setOpen] = useState(false)
   const [budget, setBudget] = useState('')
   const [games, setGames] = useState<GameList | null>(null)
@@ -354,7 +356,7 @@ export function UpgradeAdvisor({ catalog, selection, onApply }: Props) {
                 <p className="-mt-3 text-xs text-slate-500">
                   Platformváltásnál az ár a teljes csomagé. A legolcsóbb, a házba illő alaplapot választottuk; új memória csak
                   akkor kell, ha a memória típusa változik (pl. DDR4 → DDR5), új hűtő csak akkor, ha a régi nem illik az új
-                  foglalathoz.
+                  foglalathoz, vagy kicsi az erősebb processzorhoz.
                 </p>
               )}
               {advice.other.length > 0 && (
@@ -365,7 +367,7 @@ export function UpgradeAdvisor({ catalog, selection, onApply }: Props) {
                       <li key={o.suggestion.part.id}>
                         <p className="mb-1 text-slate-700">{o.reason}</p>
                         <ul>
-                          <Row s={o.suggestion} fps={false} onApply={onApply} />
+                          <Row s={o.suggestion} fps={false} onApply={(p) => (o.suggestion.adds ? onAdd(o.suggestion) : onApply(p))} />
                         </ul>
                       </li>
                     ))}

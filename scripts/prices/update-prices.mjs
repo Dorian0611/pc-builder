@@ -6,7 +6,8 @@
 // With it, the offers collected by the per-shop jobs (scripts/prices/collect.mjs) are used.
 //
 // 1. every enabled source returns offers
-// 2. offers are matched to parts by EAN / manufacturer part number
+// 2. offers are matched to parts by EAN / manufacturer part number, and dropped when the product
+//    is clearly something else (fits.mjs: brand, capacity, radiator size, wattage)
 // 3. per part: median, minimum, number of shops
 // 4. merged over the previous public/data/prices.json (last good price stays)
 // 5. changed prices are appended to data/price-history/YYYY-MM.csv
@@ -22,6 +23,8 @@ import { fetchEcbRates, toHungarianGross } from './fx.mjs'
 import { calibrate } from './foreign.mjs'
 import { aggregateUsed, usedPricesByPart } from './used.mjs'
 import { cpuNameKey } from '../perf.mjs'
+import { loadCatalogInfo } from './catalog-info.mjs'
+import { CURATED_SOURCES, dropMisfits, offerFitsPart } from './fits.mjs'
 
 const root = path.resolve(import.meta.dirname, '../..')
 const dateArg = process.argv.indexOf('--date')
@@ -40,6 +43,7 @@ if (!identifiers) {
   process.exit(1)
 }
 const index = buildIndex(identifiers)
+const { partOf } = loadCatalogInfo(root)
 
 const failures = []
 const matched = []
@@ -66,6 +70,7 @@ async function useOffers(sourceName, offers, foreign, used) {
   let ok = 0
   let unmatched = 0
   let invalid = 0
+  let misfits = 0
   for (let offer of offers) {
     if (foreign) {
       if (!(offer.priceOrig > 0)) {
@@ -83,10 +88,16 @@ async function useOffers(sourceName, offers, foreign, used) {
       unmatched++
       continue
     }
+    const part = partOf(partId)
+    if (part && offer.url && !CURATED_SOURCES.has(offer.source) && !offerFitsPart(part, offer.url, { brand: !foreign })) {
+      misfits++
+      console.log(`  nem ez a termék: ${part.brand} ${part.name} ← ${offer.url}`)
+      continue
+    }
     ;(foreign ? foreignMatched : matched).push({ partId, offer })
     ok++
   }
-  console.log(`${sourceName}${foreign ? ` (külföldi, ${foreign.country})` : ''}: ${offers.length} ajánlat, ${ok} párosítva, ${unmatched} nem párosítható, ${invalid} érvénytelen`)
+  console.log(`${sourceName}${foreign ? ` (külföldi, ${foreign.country})` : ''}: ${offers.length} ajánlat, ${ok} párosítva, ${unmatched} nem párosítható, ${misfits} más termék, ${invalid} érvénytelen`)
 }
 
 if (offersDir) {
@@ -125,7 +136,8 @@ if (offersDir) {
 }
 
 const pricesFile = path.join(root, 'public/data/prices.json')
-const previous = readJson(pricesFile, {})
+const { kept: previous, dropped } = dropMisfits(readJson(pricesFile, {}), partOf)
+if (dropped.length) console.log(`korábbi ár törölve (más termékhez tartozott): ${dropped.length}`)
 const fresh = aggregate(matched, today)
 const next = mergePrices(previous, fresh, today)
 

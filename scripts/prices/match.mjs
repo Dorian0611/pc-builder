@@ -87,7 +87,8 @@ const MIN_WORDY_MPN = 10
 const MIN_WORDY_WORDS = 3
 const MAX_GRAM_WORDS = 7
 
-const squash = (s) => String(s).toLowerCase().replace(/[^a-z0-9]/g, '')
+// accents folded: shop URLs write "Alpenföhn" as "alpenfohn"
+const squash = (s) => String(s).normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g, '')
 /** Brands that shops often write differently. */
 const BRAND_ALIASES = {
   westerndigital: ['wd'],
@@ -98,6 +99,10 @@ const BRAND_ALIASES = {
   fspgroup: ['fsp'],
   coolermaster: ['coolermaster'],
   hewlettpackard: ['hp'],
+  sandisk: ['western digital', 'wd'],
+  asus: ['tuf gaming', 'rog'],
+  chieftec: ['chieftronic'],
+  intertech: ['argus'],
 }
 
 /** Does the shop's product name mention the part's brand? */

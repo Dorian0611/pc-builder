@@ -5,10 +5,10 @@
 // up; we model that as min(gpu, CPU_CAP × cpu). Everything here is an estimate.
 
 import { candidateErrors } from './builder'
-import type { Catalog } from './catalog'
-import { checkBuild, estimatePower } from './compat'
+import { withPart, type Catalog } from './catalog'
+import { checkBuild, coolerIsEnough, estimatePower, GOOD_STRONG_COOLER_MM, isStrongCpu, MIN_STRONG_COOLER_MM } from './compat'
 import { effectivePrice } from './estimates'
-import type { BuildSelection, Category, Cpu, Gpu, Part, ResolvedBuild } from './types'
+import type { BuildSelection, Category, Cpu, Gpu, Part, ResolvedBuild, Storage } from './types'
 
 /** A CPU with score c can feed a GPU of score up to CPU_CAP × c before it holds it back. */
 export const CPU_CAP = 2
@@ -83,6 +83,8 @@ export interface Suggestion {
   limitedBy?: Limiter
   /** combined upgrade: these are swapped together with `part` (priceHuf is the total) */
   also?: Part[]
+  /** goes in next to the current parts instead of replacing them (an SSD beside the HDD) */
+  adds?: boolean
   /** platform change: the current memory kit / cooler can stay */
   keeps?: ('memory' | 'cooler')[]
 }
@@ -98,7 +100,7 @@ export function withReplaced(sel: BuildSelection, part: Part): BuildSelection {
 export const partsOf = (s: Suggestion): Part[] => [s.part, ...(s.also ?? [])]
 
 /** The build after applying a suggestion. */
-export const applySuggestion = (sel: BuildSelection, s: Suggestion): BuildSelection => partsOf(s).reduce(withReplaced, sel)
+export const applySuggestion = (sel: BuildSelection, s: Suggestion): BuildSelection => partsOf(s).reduce(s.adds ? withPart : withReplaced, sel)
 
 /**
  * Candidates for one category that fit the rest of the build. A candidate whose only
@@ -236,8 +238,23 @@ export function adviseUpgrades(catalog: Catalog, sel: BuildSelection, budgetHuf?
   }
 
   if (b.storage.length > 0 && !b.storage.some((s) => s.kind === 'SSD')) {
-    const s = cheapest('storage', (p) => p.category === 'storage' && p.kind === 'SSD' && p.capacityGb >= 1000 && p.capacityGb < 2000)
-    if (s) other.push({ reason: 'Nincs SSD a gépben – egy SSD-re telepített rendszer és játékok sokkal gyorsabban töltenek.', suggestion: s })
+    // it goes in beside the current drives, so its own kind of connector (M.2 / SATA) must be free;
+    // unknown counts as free, and trouble the current drives already have is not the new one's fault
+    const isM2 = (d: Storage) => d.interface.startsWith('M.2')
+    const connects = (p: Storage) => {
+      const slots = isM2(p) ? b.motherboard?.m2Slots : p.interface === 'SATA' ? b.motherboard?.sataPorts : undefined
+      const used = b.storage.filter((d) => (isM2(p) ? isM2(d) : d.interface === p.interface)).length
+      return slots === undefined || used < slots
+    }
+    const s = cheapest(
+      'storage',
+      (p) => p.category === 'storage' && p.kind === 'SSD' && p.capacityGb >= 1000 && p.capacityGb < 2000 && connects(p),
+    )
+    if (s)
+      other.push({
+        reason: 'Nincs SSD a gépben – egy SSD-re telepített rendszer és játékok sokkal gyorsabban töltenek. A mostani meghajtó is marad.',
+        suggestion: { ...s, adds: true },
+      })
   }
 
   if (b.psu) {
@@ -318,7 +335,6 @@ function combos(
 
 /** Entry-level chipsets: fine for 65 W CPUs, weak power delivery for the big ones. */
 export const ENTRY_CHIPSET = /^(A320|A520|A620|H310|H410|H510|H610|H810)/i
-export const isStrongCpu = (c: Cpu) => (c.tdpW ?? 0) > 65 || (c.peakW ?? 0) > 120
 
 /** Memory size of a new kit when the memory type changes (DDR4 → DDR5). */
 const NEW_KIT = { modules: 2, moduleSizeGb: 16 }
@@ -369,19 +385,24 @@ export function platformBundles(
   const curType = b.memory[0]?.memoryType
   const kits = new Map<string, { part: Part; price: number }>()
   for (const x of priced(catalog.data.memory))
-    if (x.part.modules === NEW_KIT.modules && x.part.moduleSizeGb === NEW_KIT.moduleSizeGb && !kits.has(x.part.memoryType)) kits.set(x.part.memoryType, x)
+    if (!x.part.registered && x.part.modules === NEW_KIT.modules && x.part.moduleSizeGb === NEW_KIT.moduleSizeGb && !kits.has(x.part.memoryType)) kits.set(x.part.memoryType, x)
 
-  // cooler: only if there is one and it doesn't support the new socket
+  // cooler: only if there is one and it doesn't support the new socket or is too small for the CPU
   const coolerFor = new Map<string, { part: Part; price: number } | null>()
   const maxH = b.case?.maxCoolerHeightMm
-  const cooler = (socket: string) => {
-    if (!b.cooler || b.cooler.sockets.includes(socket)) return null
-    if (!coolerFor.has(socket))
-      coolerFor.set(
-        socket,
-        priced(catalog.data.cooler).find((x) => x.part.type === 'air' && x.part.sockets.includes(socket) && (maxH === undefined || (x.part.heightMm ?? 999) <= maxH)) ?? null,
+  const cooler = (cpu: Cpu) => {
+    if (!b.cooler || (b.cooler.sockets.includes(cpu.socket) && coolerIsEnough(b.cooler, cpu) !== false)) return null
+    const strong = isStrongCpu(cpu)
+    const key = `${cpu.socket}|${strong}`
+    if (!coolerFor.has(key)) {
+      const fits = priced(catalog.data.cooler).filter(
+        (x) => x.part.type === 'air' && x.part.sockets.includes(cpu.socket) && (maxH === undefined || (x.part.heightMm ?? 999) <= maxH),
       )
-    return coolerFor.get(socket) ?? undefined
+      const atLeast = (mm: number) => fits.find((x) => (x.part.heightMm ?? 0) >= mm)
+      // a strong CPU gets a proper tower; in a low case the tallest class that still does the job
+      coolerFor.set(key, (strong ? (atLeast(GOOD_STRONG_COOLER_MM) ?? atLeast(MIN_STRONG_COOLER_MM)) : fits[0]) ?? null)
+    }
+    return coolerFor.get(key) ?? undefined
   }
 
   // every faster CPU on another socket, with its cheapest complete platform
@@ -396,7 +417,7 @@ export function platformBundles(
       const keepRam = curType === mt && b.memory.length > 0
       const kit = keepRam ? null : kits.get(mt)
       if (kit === undefined) continue
-      const cool = cooler(c.part.socket)
+      const cool = cooler(c.part)
       if (cool === undefined) continue
       const extra = [board, kit, cool].filter((x): x is { part: Part; price: number } => !!x)
       const keeps: Bundle['keeps'] = [...(keepRam ? ['memory' as const] : []), ...(b.cooler && !cool ? ['cooler' as const] : [])]

@@ -9,8 +9,8 @@
 // profile score within the budget wins – or rather the cheapest pair within 2% of it, so the
 // money goes where it shows. The winner is checked with the full compatibility rules.
 
-import { ENTRY_CHIPSET, isStrongCpu } from './upgrade'
-import { checkBuild, estimatePower } from './compat'
+import { ENTRY_CHIPSET } from './upgrade'
+import { checkBuild, estimatePower, GOOD_STRONG_COOLER_MM, isStrongCpu } from './compat'
 import { effectivePrice } from './estimates'
 import type { Catalog } from './catalog'
 import type { BuildSelection, Case, Category, Cooler, Cpu, Gpu, Memory, Motherboard, Part, Psu, ResolvedBuild } from './types'
@@ -200,7 +200,7 @@ function buildWith(catalog: Catalog, opts: AutoBuildOptions, spec: ProfileSpec):
   // ---- the rest, cheapest that fits
   const boards = priced(catalog.data.motherboard, (m) => m.formFactor === 'ATX' || m.formFactor === 'mATX')
   const ramOptions = spec.ram(budget)
-  const kitsBySize = new Map(ramOptions.map((o) => [o.gb, priced(catalog.data.memory, (m) => m.modules === 2 && m.moduleSizeGb * 2 === o.gb)]))
+  const kitsBySize = new Map(ramOptions.map((o) => [o.gb, priced(catalog.data.memory, (m) => !m.registered && m.modules === 2 && m.moduleSizeGb * 2 === o.gb)]))
   const coolers = priced(catalog.data.cooler, (c) => c.type === 'air')
   // (no budget × 0 share would be NaN)
   const caseFloor = spec.caseShare > 0 ? Math.min(budget * spec.caseShare, CASE_FLOOR_MAX) : 0
@@ -221,7 +221,7 @@ function buildWith(catalog: Catalog, opts: AutoBuildOptions, spec: ProfileSpec):
     let best: { board: Priced<Motherboard>; ram: Priced<Memory> | null; cooler: Priced<Cooler>; price: number } | undefined
     const coolerP =
       fixed(kept.cooler)?.[0] ??
-      coolers.find((x) => x.part.sockets.includes(c.socket) && ((c.tdpW ?? 65) <= 65 || (x.part.heightMm ?? 0) >= 150))
+      coolers.find((x) => x.part.sockets.includes(c.socket) && (!isStrongCpu(c) || (x.part.heightMm ?? 0) >= GOOD_STRONG_COOLER_MM))
     if (!coolerP) return undefined
     const boardList = fixed(kept.motherboard) ?? boards.filter((b) => b.part.socket === c.socket && !(isStrongCpu(c) && ENTRY_CHIPSET.test(b.part.chipset ?? '')))
     for (const mt of c.memoryTypes?.length ? c.memoryTypes : ['DDR4', 'DDR5']) {

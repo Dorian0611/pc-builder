@@ -58,7 +58,9 @@ merges them:
    Euronics (empty sitemap). One request at a time with a 3 s pause. Off switch: repository
    variable `PCX_DISABLED` = `1`;
 2. offers are matched to parts by EAN or manufacturer part number (`data/part-identifiers.json`,
-   written by the OpenDB importer); identifiers shared by several parts are ignored;
+   written by the OpenDB importer); identifiers shared by several parts are ignored.
+   A match is dropped when the product is clearly something else (`scripts/prices/fits.mjs`: other
+   brand, capacity, radiator size or wattage);
 3. per part: median price, lowest price, number of distinct shops → `public/data/prices.json`;
 4. a part without fresh offers keeps its last price for up to 35 days; a median change over 40% is flagged;
 5. changed prices are appended to `data/price-history/YYYY-MM.csv`.

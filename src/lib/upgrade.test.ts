@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { fixtureCatalog } from '../test/fixtureCatalog'
 import { cpuPerfScore, gpuPerfScore } from '../../scripts/perf.mjs'
 import { adviseUpgrades, applySuggestion, balance, CPU_CAP, frontier, gamingScore, partsOf, pickSpread, withReplaced, type PerfModel, type Suggestion } from './upgrade'
-import { checkBuild } from './compat'
-import type { BuildSelection, Part } from './types'
+import { createCatalog } from './catalog'
+import { checkBuild, isStrongCpu } from './compat'
+import type { BuildSelection, Cooler, Cpu, Part } from './types'
 
 const resolve = (sel: BuildSelection) => fixtureCatalog.resolveBuild(sel)
 const ids = (list: Suggestion[]) => list.map((s) => s.part.id)
@@ -106,6 +107,24 @@ describe('adviseUpgrades', () => {
     expect(reasons).toContain('storage')
   })
 
+  it('the suggested SSD goes in beside the HDD', () => {
+    const s = adviseUpgrades(fixtureCatalog, old).other.find((o) => o.suggestion.part.category === 'storage')!.suggestion
+    expect(s.adds).toBe(true)
+    expect(applySuggestion(old, s).storage).toEqual(['hdd-sea-barracuda-2tb', s.part.id])
+  })
+
+  it('the SSD needs a free connector of its own kind, whatever the current drives have', () => {
+    const board = (m2Slots: number, sataPorts: number) => {
+      const { data } = fixtureCatalog
+      const catalog = createCatalog({ ...data, motherboard: data.motherboard.map((m) => ({ ...m, m2Slots, sataPorts })) })
+      const s = adviseUpgrades(catalog, old).other.find((o) => o.suggestion.part.category === 'storage')?.suggestion.part
+      return (s as { interface: string } | undefined)?.interface
+    }
+    expect(board(2, 0)).toBe('M.2 NVMe') // the HDD has no port by our data: an M.2 SSD still fits
+    expect(board(0, 4)).toBe('SATA')
+    expect(board(0, 1)).toBeUndefined() // the HDD uses the only port
+  })
+
   it('suggests CPU + GPU together when both hold the build back', () => {
     // AM4 Ryzen 5 5600 + RX 7600 in a heavy game: either swap alone soon hits the other
     const am4 = {
@@ -203,6 +222,21 @@ describe('platform change', () => {
       const cooler = s.also!.find((p) => p.category === 'cooler') as { sockets: string[] } | undefined
       if (socket === 'LGA 1851') expect(cooler?.sockets).toContain('LGA 1851')
       else expect(s.keeps).toContain('cooler')
+    }
+  })
+
+  it('cooler: a low-profile one is replaced by a tower for a strong CPU', () => {
+    const { data } = fixtureCatalog
+    const low = { ...data.cooler.find((c) => c.id === 'cool-noctua-l9a-am5')!, id: 'low', sockets: ['AM4', 'AM5', 'LGA 1700', 'LGA 1851'] }
+    low.price = { ...low.price!, medianHuf: 3_000 }
+    const catalog = createCatalog({ ...data, cooler: [low, ...data.cooler] })
+    const a = adviseUpgrades(catalog, { ...am4, cooler: ['low'] })
+    const bundles = [...a.platform, ...a.platformGpu]
+    expect(bundles.some((s) => isStrongCpu(s.part as Cpu))).toBe(true)
+    for (const s of bundles) {
+      const cooler = s.also!.find((p) => p.category === 'cooler') as Cooler | undefined
+      if (isStrongCpu(s.part as Cpu)) expect(cooler?.heightMm).toBeGreaterThanOrEqual(120)
+      else expect(cooler).toBeUndefined()
     }
   })
 

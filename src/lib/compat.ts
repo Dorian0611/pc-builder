@@ -1,4 +1,4 @@
-import type { CheckLevel, CheckResult, Part, ResolvedBuild } from './types'
+import type { CheckLevel, CheckResult, Cooler, Cpu, Part, ResolvedBuild } from './types'
 
 /** Tápegység tartalék a becsült csúcsfogyasztás felett. */
 export const PSU_HEADROOM = 1.3
@@ -34,6 +34,22 @@ export function estimatePower(b: ResolvedBuild): PowerEstimate {
   return { peakW: w, recommendedW: Math.ceil((w * PSU_HEADROOM) / 50) * 50, uncertain }
 }
 
+/** More than an entry-level cooler or board power delivery is made for. */
+export const isStrongCpu = (c: Cpu) => (c.tdpW ?? 0) > 65 || (c.peakW ?? 0) > 120
+
+/**
+ * OpenDB has no cooling capacity, but height tells low-profile coolers from towers.
+ * Below MIN: too small for a strong CPU; from GOOD: what we pick for one ourselves.
+ */
+export const MIN_STRONG_COOLER_MM = 120
+export const GOOD_STRONG_COOLER_MM = 150
+
+/** Is the cooler big enough for the CPU? undefined: can't be told (height unknown). */
+export function coolerIsEnough(cooler: Cooler, cpu: Cpu): boolean | undefined {
+  if (cooler.type === 'aio' || !isStrongCpu(cpu)) return true
+  return cooler.heightMm === undefined ? undefined : cooler.heightMm >= MIN_STRONG_COOLER_MM
+}
+
 const ids = (...parts: (Part | undefined)[]) =>
   parts.filter((p): p is Part => !!p).map((p) => p.id)
 
@@ -61,6 +77,11 @@ export function checkBuild(b: ResolvedBuild): CheckResult[] {
       add('cpu-socket', 'error', `A processzor ${cpu.socket} foglalatú, az alaplap ${mb.socket}.`, p)
     else add('cpu-socket', 'ok', `Foglalat egyezik (${cpu.socket}).`, p)
   }
+
+  // 1b. Szervermemória: egyik asztali foglalatban sem működik
+  for (const m of b.memory)
+    if (m.registered)
+      add('memory-registered', 'error', 'Regisztrált (szerver-) memória: asztali alaplapban nem működik.', ids(m))
 
   // 2. Memória típus (RAM ↔ alaplap, CPU ↔ alaplap)
   if (mb) {
@@ -137,6 +158,16 @@ export function checkBuild(b: ResolvedBuild): CheckResult[] {
     else if (!cooler.sockets.includes(cpu.socket))
       add('cooler-socket', 'error', `A hűtő nem támogatja a(z) ${cpu.socket} foglalatot.`, p)
     else add('cooler-socket', 'ok', `Hűtő illik a(z) ${cpu.socket} foglalathoz.`, p)
+  }
+
+  // 7b. Hűtő mérete ↔ processzor (csak ahol számít: erős processzor, léghűtő)
+  if (cooler && cpu && cooler.type === 'air' && isStrongCpu(cpu)) {
+    const p = ids(cooler, cpu)
+    const enough = coolerIsEnough(cooler, cpu)
+    if (enough === undefined) add('cooler-size', 'unknown', 'A hűtő mérete nem ismert – ellenőrizd, hogy elég-e ehhez a processzorhoz.', p)
+    else if (!enough)
+      add('cooler-size', 'warning', `A hűtő (${cooler.heightMm} mm) kicsi ehhez a processzorhoz (akár ${Math.max(cpu.tdpW ?? 0, cpu.peakW ?? 0)} W) – toronyhűtő vagy vízhűtés ajánlott.`, p)
+    else add('cooler-size', 'ok', `A hűtő mérete megfelel a processzorhoz (${cooler.heightMm} mm).`, p)
   }
 
   // 8. Táp teljesítmény

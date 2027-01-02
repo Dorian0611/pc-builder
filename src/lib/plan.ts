@@ -63,7 +63,8 @@ function platformWhy(catalog: Catalog, sel: BuildSelection, parts: Part[]): stri
   const reasons = [`az új processzor más foglalatú (${cpu?.socket ?? '?'}), ezért új alaplap kell hozzá`]
   if (parts.some((p) => p.category === 'memory') && board)
     reasons.push(`az új alaplap ${board.memoryType} memóriát fogad, a mostani ${now.memory[0]?.memoryType ?? ''} nem jó bele`)
-  if (parts.some((p) => p.category === 'cooler')) reasons.push('a mostani hűtő nem illik az új foglalathoz')
+  if (parts.some((p) => p.category === 'cooler'))
+    reasons.push(now.cooler?.sockets.includes(cpu?.socket ?? '') ? 'a mostani hűtő kicsi az új processzorhoz' : 'a mostani hűtő nem illik az új foglalathoz')
   const what = ['a processzor', 'az alaplap', ...(parts.some((p) => p.category === 'memory') ? ['a memória'] : []), ...(parts.some((p) => p.category === 'cooler') ? ['a hűtő'] : [])]
   const list = what.length > 1 ? `${what.slice(0, -1).join(', ')} és ${what[what.length - 1]}` : what[0]
   return `${list[0].toUpperCase()}${list.slice(1)} csak együtt cserélhető: ${reasons.join('; ')}.`

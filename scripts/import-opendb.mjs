@@ -122,8 +122,11 @@ const convert = {
     const modules = num(j.modules?.quantity)
     const size = num(j.modules?.capacity_gb)
     if (!modules || !size) return null
+    const b = base(j, 'memory')
     return {
-      ...base(j, 'memory'),
+      ...b,
+      // the field above is often empty for server memory: the name tells
+      registered: /\bregistered\b|\bL?RDIMM\b/i.test(b.name) || undefined,
       memoryType: j.ram_type,
       modules,
       moduleSizeGb: size,

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { fixtureCatalog } from '../test/fixtureCatalog'
+import { createCatalog } from './catalog'
 import { candidateErrors, pickerErrors } from './builder'
 import { checkBuild, estimatePower } from './compat'
 
@@ -115,6 +116,24 @@ describe('pickerErrors', () => {
   it('real incompatibilities still rule it out', () => {
     const otherBoard = fixtureCatalog.data.motherboard.find((m) => m.socket !== noIgp.socket)!
     expect(pickerErrors(fixtureCatalog, { motherboard: [otherBoard.id] }, noIgp).map((e) => e.rule)).toContain('cpu-socket')
+  })
+})
+
+describe('szervermemória és hűtőméret', () => {
+  it('regisztrált memória piros, alaplap nélkül is', () => {
+    const catalog = createCatalog({
+      ...fixtureCatalog.data,
+      memory: fixtureCatalog.data.memory.map((m) => ({ ...m, registered: true })),
+    })
+    const rules = (sel: BuildSelection) => checkBuild(catalog.resolveBuild(sel)).filter((c) => c.level === 'error').map((c) => c.rule)
+    expect(rules({ memory: good.memory })).toEqual(['memory-registered'])
+    expect(rules(good)).toEqual(['memory-registered'])
+  })
+  it('alacsony hűtő erős processzoron sárga, 65 W-oson nem', () => {
+    expect(levelOf({ cpu: ['cpu-r7-7800x3d'], cooler: ['cool-noctua-l9a-am5'] }, 'cooler-size')).toEqual(['warning'])
+    expect(levelOf({ cpu: ['cpu-r5-7600'], cooler: ['cool-noctua-l9a-am5'] }, 'cooler-size')).toEqual([])
+    expect(levelOf({ cpu: ['cpu-r7-7800x3d'], cooler: ['cool-tr-pa120se'] }, 'cooler-size')).toEqual(['ok'])
+    expect(levelOf({ cpu: ['cpu-r7-7800x3d'], cooler: ['cool-arctic-lf3-360'] }, 'cooler-size')).toEqual([])
   })
 })
 

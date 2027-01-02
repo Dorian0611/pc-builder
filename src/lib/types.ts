@@ -117,6 +117,8 @@ export interface Memory extends BasePart {
   moduleSizeGb: number
   speedMts?: number
   casLatency?: number
+  /** registered (server) memory: does not work in desktop boards */
+  registered?: boolean
 }
 
 export interface Gpu extends BasePart {
